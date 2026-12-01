@@ -6,6 +6,7 @@ import Dashboard from './Dashboard.jsx';
 import History from './History.jsx';
 import ProjectView from './ProjectView.jsx';
 import PersonView from './PersonView.jsx';
+import IosInstallBanner from './IosInstallBanner.jsx';
 
 const TABS = [
 	{ key: 'dashboard', label: '대시보드' },
@@ -58,15 +59,26 @@ export default function App() {
 	};
 
 	if (member === undefined) {
-		return <div className="center-loading">불러오는 중...</div>;
+		return (
+			<>
+				<IosInstallBanner />
+				<div className="center-loading">불러오는 중...</div>
+			</>
+		);
 	}
 
 	if (!member) {
-		return <LoginScreen onLoggedIn={(m) => { setMember(m); setTab('dashboard'); }} />;
+		return (
+			<>
+				<IosInstallBanner />
+				<LoginScreen onLoggedIn={(m) => { setMember(m); setTab('dashboard'); }} />
+			</>
+		);
 	}
 
 	return (
 		<div className="app-shell">
+			<IosInstallBanner />
 			<div className="app-nav">
 				<div className="app-nav-tabs">
 					{TABS.map((t) => (

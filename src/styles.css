@@ -48,6 +48,30 @@ select {
 	.center-loading, .login-wrap { min-height: -webkit-fill-available; }
 }
 
+/* ---- iOS 홈 화면 추가 안내 배너 ---- */
+.ios-install-banner {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	background: #1f2937;
+	color: #fff;
+	font-size: 13px;
+	line-height: 1.4;
+	padding: 10px 14px;
+	padding-top: max(10px, env(safe-area-inset-top));
+}
+.ios-install-banner span { flex: 1; }
+.ios-install-banner button {
+	background: transparent;
+	color: #fff;
+	border: none;
+	font-size: 14px;
+	padding: 4px 8px;
+	cursor: pointer;
+	opacity: 0.8;
+}
+.ios-install-banner button:hover { opacity: 1; }
+
 /* ---- 로그인 화면 ---- */
 .login-box { background: #fff; padding: 36px 40px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); width: 320px; max-width: calc(100vw - 40px); }
 .login-box h1 { font-size: 18px; margin: 0 0 20px; }
