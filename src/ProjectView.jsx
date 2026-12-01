@@ -158,7 +158,6 @@ export default function ProjectView({ onSessionOut }) {
 	const goWeek = (delta) => {
 		const next = currentWeekIndex - delta; // weeks는 최신이 0번(내림차순)이라 '다음 주'는 index-1
 		if (next >= 0 && next < weeks.length) {
-			setJobId(null);
 			setDtSeq(weeks[next].dt_seq);
 		}
 	};
@@ -173,7 +172,7 @@ export default function ProjectView({ onSessionOut }) {
 				<div className="pv-top-row">
 					<label>작성일</label>
 					<button type="button" className="pv-week-nav" onClick={() => goWeek(1)} disabled={currentWeekIndex >= weeks.length - 1}>◀</button>
-					<select value={dtSeq || ''} onChange={(e) => { setJobId(null); setDtSeq(Number(e.target.value)); }}>
+					<select value={dtSeq || ''} onChange={(e) => setDtSeq(Number(e.target.value))}>
 						{weeks.map((w) => (
 							<option key={w.dt_seq} value={w.dt_seq}>{w.report_sdate} ~ {w.report_edate}</option>
 						))}
