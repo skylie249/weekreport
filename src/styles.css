@@ -261,6 +261,16 @@ select {
 .pv-person-content { white-space: pre-wrap; overflow-wrap: break-word; font-size: 13px; line-height: 1.5; }
 .empty-hint-inline { color: var(--text-sub); font-size: 13px; }
 
+.pv-job-card { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; background: #fff; }
+.pv-job-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 14px; }
+.pv-job-name { font-weight: 700; }
+.pv-job-hour { color: var(--text-sub); margin-left: auto; font-size: 12px; }
+.pv-job-section { margin-top: 6px; }
+.pv-job-section-label { font-size: 12px; font-weight: 600; margin-bottom: 2px; }
+.pv-job-section-result { color: var(--result-color); }
+.pv-job-section-plan { color: var(--plan-color); }
+.pv-job-section-content { white-space: pre-wrap; overflow-wrap: break-word; font-size: 13px; line-height: 1.5; }
+
 @media (max-width: 680px) {
 	.project-view { padding: 18px 16px; }
 }

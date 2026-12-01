@@ -82,6 +82,11 @@ export const api = {
 	getProjectView: (dtSeq, jobId) =>
 		request('/api/project-view?dt_seq=' + dtSeq + '&job_id=' + encodeURIComponent(jobId)),
 
+	getPersonViewWeeks: () => request('/api/person-view/weeks'),
+	getPersonViewPeople: () => request('/api/person-view/people'),
+	getPersonView: (dtSeq, memail) =>
+		request('/api/person-view?dt_seq=' + dtSeq + '&memail=' + encodeURIComponent(memail)),
+
 	getOpinions: (dtSeq) => agentRequest('/opinions?dt_seq=' + dtSeq),
 	saveOpinion: (dtSeq, jobId, text) =>
 		agentRequest('/opinions', { method: 'PUT', body: JSON.stringify({ dt_seq: dtSeq, job_id: jobId, text }) }),

@@ -5,11 +5,13 @@ import ReportScreen from './ReportScreen.jsx';
 import Dashboard from './Dashboard.jsx';
 import History from './History.jsx';
 import ProjectView from './ProjectView.jsx';
+import PersonView from './PersonView.jsx';
 
 const TABS = [
 	{ key: 'dashboard', label: '대시보드' },
 	{ key: 'history', label: '조회' },
 	{ key: 'project-view', label: '프로젝트별' },
+	{ key: 'person-view', label: '사람별' },
 	{ key: 'edit', label: '작성' }
 ];
 
@@ -93,6 +95,9 @@ export default function App() {
 				)}
 				{tab === 'project-view' && (
 					<ProjectView onSessionOut={() => setMember(null)} />
+				)}
+				{tab === 'person-view' && (
+					<PersonView onSessionOut={() => setMember(null)} />
 				)}
 				{tab === 'edit' && (
 					<ReportScreen dtSeq={editDtSeq} onSessionOut={() => setMember(null)} />
