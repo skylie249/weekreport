@@ -3,7 +3,7 @@ import { api } from './api.js';
 import JobCard from './JobCard.jsx';
 
 function emptySide() {
-	return { content: '', w_hour: '', content_lvl: '3' };
+	return { content: '', w_hour: '' };
 }
 
 function buildGroups(reportList, opinionsByJob) {
@@ -23,8 +23,7 @@ function buildGroups(reportList, opinionsByJob) {
 		const side = r.plan_yn === 'Y' ? 'plan' : 'result';
 		map.get(r.job_id)[side] = {
 			content: r.content || '',
-			w_hour: r.w_hour === null || r.w_hour === undefined ? '' : r.w_hour,
-			content_lvl: r.content_lvl === null || r.content_lvl === undefined ? '3' : String(r.content_lvl)
+			w_hour: r.w_hour === null || r.w_hour === undefined ? '' : r.w_hour
 		};
 	});
 	return order.map((id) => map.get(id));
@@ -141,7 +140,7 @@ export default function ReportScreen({ dtSeq: initialDtSeq, onSessionOut }) {
 					job_id: g.job_id,
 					content: resultContent,
 					w_hour: g.result.w_hour || '0',
-					content_lvl: g.result.content_lvl || '1',
+					content_lvl: '1',
 					plan_yn: 'N',
 					rm_seq: rmSeq
 				});
@@ -151,7 +150,7 @@ export default function ReportScreen({ dtSeq: initialDtSeq, onSessionOut }) {
 					job_id: g.job_id,
 					content: planContent,
 					w_hour: g.plan.w_hour || '0',
-					content_lvl: g.plan.content_lvl || '1',
+					content_lvl: '1',
 					plan_yn: 'Y',
 					rm_seq: rmSeq
 				});

@@ -1,19 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from './api.js';
 
-const LEVELS = [1, 2, 3, 4, 5];
-
-// TODO: 사내 기준 확인 - 레벨별 의미가 정해지면 아래 값을 채워넣는다.
-const LEVEL_LABELS = {
-	1: 'TODO: 사내 기준 확인',
-	2: 'TODO: 사내 기준 확인',
-	3: 'TODO: 사내 기준 확인',
-	4: 'TODO: 사내 기준 확인',
-	5: 'TODO: 사내 기준 확인'
-};
-
-const LEVEL_TIP = Object.entries(LEVEL_LABELS).map(([lvl, label]) => lvl + ': ' + label).join('\n');
-
 function Side({ side, label, data, onChange }) {
 	return (
 		<div className={'job-side ' + side}>
@@ -37,15 +24,6 @@ function Side({ side, label, data, onChange }) {
 						value={data.w_hour}
 						onChange={(e) => onChange('w_hour', e.target.value)}
 					/>
-				</label>
-				<label>
-					레벨{' '}
-					<select value={data.content_lvl} onChange={(e) => onChange('content_lvl', e.target.value)}>
-						{LEVELS.map((lvl) => (
-							<option key={lvl} value={lvl}>{lvl}</option>
-						))}
-					</select>
-					<span className="level-tip" title={LEVEL_TIP}>?</span>
 				</label>
 			</div>
 		</div>
