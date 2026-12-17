@@ -7,13 +7,15 @@ import History from './History.jsx';
 import ProjectView from './ProjectView.jsx';
 import PersonView from './PersonView.jsx';
 import IosInstallBanner from './IosInstallBanner.jsx';
+import HelpGuide from './HelpGuide.jsx';
+import { IconDashboard, IconHistory, IconFolder, IconPerson, IconEdit, IconHelp } from './icons.jsx';
 
 const TABS = [
-	{ key: 'dashboard', label: '대시보드' },
-	{ key: 'history', label: '조회' },
-	{ key: 'project-view', label: '프로젝트별' },
-	{ key: 'person-view', label: '사람별' },
-	{ key: 'edit', label: '작성' }
+	{ key: 'dashboard', label: '대시보드', Icon: IconDashboard },
+	{ key: 'history', label: '조회', Icon: IconHistory },
+	{ key: 'project-view', label: '프로젝트별', Icon: IconFolder },
+	{ key: 'person-view', label: '사람별', Icon: IconPerson },
+	{ key: 'edit', label: '작성', Icon: IconEdit }
 ];
 
 // 프로젝트별 보기의 공유 링크(?job_id=...)로 바로 들어왔으면 그 탭을 기본으로 연다.
@@ -26,6 +28,7 @@ export default function App() {
 	const [member, setMember] = useState(undefined); // undefined=로딩중, null=미인증, object=인증됨
 	const [tab, setTab] = useState(initialTab);
 	const [editDtSeq, setEditDtSeq] = useState(undefined);
+	const [showHelp, setShowHelp] = useState(false);
 
 	const checkSession = useCallback(async () => {
 		const data = await api.getSession();
@@ -87,16 +90,24 @@ export default function App() {
 							type="button"
 							className={'app-tab' + (tab === t.key ? ' active' : '')}
 							onClick={() => (t.key === 'edit' ? goEdit(undefined) : setTab(t.key))}
+							title={t.label}
+							aria-label={t.label}
 						>
-							{t.label}
+							<t.Icon />
+							{tab === t.key && <span className="app-tab-label">{t.label}</span>}
 						</button>
 					))}
 				</div>
 				<div className="app-nav-user">
+					<button type="button" className="app-help-btn" onClick={() => setShowHelp(true)} title="사용법" aria-label="사용법">
+						<IconHelp />
+					</button>
 					<span>{member.mname}님 ({member.memail})</span>
 					<a href="#" onClick={(e) => { e.preventDefault(); handleLogout(); }}>로그아웃</a>
 				</div>
 			</div>
+
+			{showHelp && <HelpGuide onClose={() => setShowHelp(false)} />}
 
 			<div className="app-body">
 				{tab === 'dashboard' && (
