@@ -1,22 +1,22 @@
 import { useEffect, useState } from 'react';
 import { api } from './api.js';
 
-function Side({ side, label, data, onChange }) {
+function ResultSide({ data, onChange }) {
 	return (
-		<div className={'job-side ' + side}>
+		<div className="job-side result">
 			<span className="side-label">
 				<span className="dot" />
-				{label}
+				실적 (한 일)
 			</span>
 			<textarea
-				className={'f-' + side + '-content'}
-				placeholder={side === 'result' ? '이번 주에 실제로 한 일을 입력하세요' : '다음에 할 일(계획)을 입력하세요'}
+				className="f-result-content"
+				placeholder="이번 주에 실제로 한 일을 입력하세요 (선택 — 비워두면 '작성했습니다'로 저장됩니다)"
 				value={data.content}
 				onChange={(e) => onChange('content', e.target.value)}
 			/>
 			<div className="side-meta">
 				<label>
-					시간{' '}
+					시간 (필수){' '}
 					<input
 						type="number"
 						step="0.5"
@@ -93,7 +93,7 @@ function OpinionSection({ group, dtSeq, onSessionOut }) {
 	);
 }
 
-export default function JobCard({ group, dtSeq, onFieldChange, onCopy, onRemove, onSessionOut }) {
+export default function JobCard({ group, dtSeq, onFieldChange, onRemove, onSessionOut }) {
 	return (
 		<div className="job-card">
 			<div className="job-head">
@@ -103,26 +103,9 @@ export default function JobCard({ group, dtSeq, onFieldChange, onCopy, onRemove,
 				</button>
 			</div>
 			<div className="job-body">
-				<Side
-					side="result"
-					label="실적 (한 일)"
+				<ResultSide
 					data={group.result}
-					onChange={(field, value) => onFieldChange(group.job_id, 'result', field, value)}
-				/>
-				<div className="copy-col">
-					<button type="button" className="fwd" title="실적 내용을 계획으로 복사" onClick={() => onCopy(group.job_id, 'result', 'plan')}>
-						→
-					</button>
-					<span className="copy-tip">실적을<br />계획으로</span>
-					<button type="button" className="rev" title="계획 내용을 실적으로 복사" onClick={() => onCopy(group.job_id, 'plan', 'result')}>
-						←
-					</button>
-				</div>
-				<Side
-					side="plan"
-					label="계획 (할 일)"
-					data={group.plan}
-					onChange={(field, value) => onFieldChange(group.job_id, 'plan', field, value)}
+					onChange={(field, value) => onFieldChange(group.job_id, field, value)}
 				/>
 			</div>
 			<OpinionSection group={group} dtSeq={dtSeq} onSessionOut={onSessionOut} />

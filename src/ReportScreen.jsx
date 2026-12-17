@@ -2,26 +2,29 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from './api.js';
 import JobCard from './JobCard.jsx';
 
+const DEFAULT_CONTENT = '작성했습니다';
+
 function emptySide() {
 	return { content: '', w_hour: '' };
 }
 
+// 계획(할 일)은 더 이상 따로 입력받지 않는다 — 저장 시 실적 내용을 그대로 복사해서 함께
+// 보낸다(collectItems 참고). 여기서는 실적(plan_yn='N') 행만 화면 상태로 읽어온다.
 function buildGroups(reportList, opinionsByJob) {
 	const map = new Map();
 	const order = [];
 	(reportList || []).forEach((r) => {
+		if (r.plan_yn === 'Y') return;
 		if (!map.has(r.job_id)) {
 			map.set(r.job_id, {
 				job_id: r.job_id,
 				job_name: r.job_name,
 				result: emptySide(),
-				plan: emptySide(),
 				opinion: (opinionsByJob && opinionsByJob.get(r.job_id)) || { id: null, text: '' }
 			});
 			order.push(r.job_id);
 		}
-		const side = r.plan_yn === 'Y' ? 'plan' : 'result';
-		map.get(r.job_id)[side] = {
+		map.get(r.job_id).result = {
 			content: r.content || '',
 			w_hour: r.w_hour === null || r.w_hour === undefined ? '' : r.w_hour
 		};
@@ -89,24 +92,9 @@ export default function ReportScreen({ dtSeq: initialDtSeq, onSessionOut }) {
 		loadPage(Number(e.target.value));
 	};
 
-	const handleFieldChange = (jobId, side, field, value) => {
+	const handleFieldChange = (jobId, field, value) => {
 		setGroups((prev) =>
-			prev.map((g) => (g.job_id !== jobId ? g : { ...g, [side]: { ...g[side], [field]: value } }))
-		);
-	};
-
-	const handleCopy = (jobId, fromSide, toSide) => {
-		setGroups((prev) =>
-			prev.map((g) => {
-				if (g.job_id !== jobId) return g;
-				const fromVal = g[fromSide].content;
-				if (!fromVal.trim()) return g;
-				if (g[toSide].content.trim()) {
-					const label = toSide === 'plan' ? '계획' : '실적';
-					if (!confirm(label + ' 내용을 덮어쓸까요?')) return g;
-				}
-				return { ...g, [toSide]: { ...g[toSide], content: fromVal } };
-			})
+			prev.map((g) => (g.job_id !== jobId ? g : { ...g, result: { ...g.result, [field]: value } }))
 		);
 	};
 
@@ -124,53 +112,35 @@ export default function ReportScreen({ dtSeq: initialDtSeq, onSessionOut }) {
 		if (!job) return;
 		setGroups((prev) => [
 			...prev,
-			{ job_id: job.job_id, job_name: job.job_name, result: emptySide(), plan: emptySide(), opinion: { id: null, text: '' } }
+			{ job_id: job.job_id, job_name: job.job_name, result: emptySide(), opinion: { id: null, text: '' } }
 		]);
 		setJobList((prev) => prev.filter((j) => String(j.job_id) !== String(newJobId)));
 		setNewJobId('');
 	};
 
+	// 시간이 비어 있거나 0 이하인 업무를 돌려준다 — "시간 입력 필수" 검증용.
+	const findMissingHours = () => groups.filter((g) => !(parseFloat(g.result.w_hour) > 0));
+
+	// 계획(할 일)은 더 이상 따로 입력받지 않으므로, 실적 내용을 그대로 복사해 함께 보낸다
+	// (내용이 비어 있으면 고정 문구로 채움 — 시간 입력만으로도 저장이 되게 하려는 목적).
 	const collectItems = () => {
 		const items = [];
 		groups.forEach((g) => {
-			const resultContent = g.result.content.trim();
-			const planContent = g.plan.content.trim();
-			if (resultContent !== '') {
-				items.push({
-					job_id: g.job_id,
-					content: resultContent,
-					w_hour: g.result.w_hour || '0',
-					content_lvl: '1',
-					plan_yn: 'N',
-					rm_seq: rmSeq
-				});
-			}
-			if (planContent !== '') {
-				items.push({
-					job_id: g.job_id,
-					content: planContent,
-					w_hour: g.plan.w_hour || '0',
-					content_lvl: '1',
-					plan_yn: 'Y',
-					rm_seq: rmSeq
-				});
-			}
+			const content = g.result.content.trim() || DEFAULT_CONTENT;
+			const w_hour = g.result.w_hour || '0';
+			items.push({ job_id: g.job_id, content, w_hour, content_lvl: '1', plan_yn: 'N', rm_seq: rmSeq });
+			items.push({ job_id: g.job_id, content, w_hour, content_lvl: '1', plan_yn: 'Y', rm_seq: rmSeq });
 		});
 		return items;
 	};
 
 	const summary = useMemo(() => {
-		let resultCnt = 0, planCnt = 0, resultHour = 0, planHour = 0;
+		let cnt = 0, hour = 0;
 		groups.forEach((g) => {
-			if (g.result.content.trim() !== '') { resultCnt++; resultHour += parseFloat(g.result.w_hour || '0') || 0; }
-			if (g.plan.content.trim() !== '') { planCnt++; planHour += parseFloat(g.plan.w_hour || '0') || 0; }
+			cnt++;
+			hour += parseFloat(g.result.w_hour || '0') || 0;
 		});
-		// 총 투입시간에 계획 시간을 섞지 않고 실적/계획을 분리해서 보여준다.
-		return {
-			resultCnt, planCnt,
-			resultHour: Math.round(resultHour * 10) / 10,
-			planHour: Math.round(planHour * 10) / 10
-		};
+		return { cnt, hour: Math.round(hour * 10) / 10 };
 	}, [groups]);
 
 	const handleResult = (data, okMsg) => {
@@ -187,11 +157,16 @@ export default function ReportScreen({ dtSeq: initialDtSeq, onSessionOut }) {
 		loadPage(dtSeq);
 	};
 
+	const validate = () => {
+		if (groups.length === 0) { setMsg({ text: '업무를 1건 이상 추가해주세요.', type: 'error' }); return false; }
+		if (findMissingHours().length > 0) { setMsg({ text: '모든 업무에 시간을 입력해주세요.', type: 'error' }); return false; }
+		return true;
+	};
+
 	const doSave = async () => {
-		const items = collectItems();
-		if (items.length === 0) { setMsg({ text: '실적 또는 계획 내용을 1건 이상 입력해주세요.', type: 'error' }); return; }
+		if (!validate()) return;
 		try {
-			const data = await api.saveReport({ rm_seq: rmSeq, dt_seq: dtSeq, items });
+			const data = await api.saveReport({ rm_seq: rmSeq, dt_seq: dtSeq, items: collectItems() });
 			handleResult(data, '저장되었습니다.');
 		} catch (err) {
 			setMsg({ text: '저장에 실패했습니다. (' + err.message + ')', type: 'error' });
@@ -199,11 +174,10 @@ export default function ReportScreen({ dtSeq: initialDtSeq, onSessionOut }) {
 	};
 
 	const doSubmit = async () => {
-		const items = collectItems();
-		if (items.length === 0) { setMsg({ text: '실적 또는 계획 내용을 1건 이상 입력해주세요.', type: 'error' }); return; }
-		if (!confirm('제출하면 이번 주 내용이 확정됩니다. 계획 항목은 다음 주 실적으로 자동 이관됩니다. 제출하시겠습니까?')) return;
+		if (!validate()) return;
+		if (!confirm('제출하면 이번 주 내용이 확정됩니다. 다음 주 실적으로 자동 이관됩니다. 제출하시겠습니까?')) return;
 		try {
-			const data = await api.submitReport({ rm_seq: rmSeq, dt_seq: dtSeq, dt_seq_date: reportDate, items });
+			const data = await api.submitReport({ rm_seq: rmSeq, dt_seq: dtSeq, dt_seq_date: reportDate, items: collectItems() });
 			handleResult(data, '제출되었습니다.');
 		} catch (err) {
 			setMsg({ text: '제출에 실패했습니다. (' + err.message + ')', type: 'error' });
@@ -231,10 +205,8 @@ export default function ReportScreen({ dtSeq: initialDtSeq, onSessionOut }) {
 			</div>
 
 			<div className="summary-bar">
-				<span className="dot-result">실적 입력 <b>{summary.resultCnt}</b>건</span>
-				<span className="dot-plan">계획 입력 <b>{summary.planCnt}</b>건</span>
-				<span>실적 시간 <b>{summary.resultHour}</b>시간</span>
-				<span>계획 시간 <b>{summary.planHour}</b>시간</span>
+				<span className="dot-result">작성 업무 <b>{summary.cnt}</b>건</span>
+				<span>총 시간 <b>{summary.hour}</b>시간</span>
 			</div>
 
 			<div className={'msg' + (msg.type === 'error' ? ' error' : '')}>{msg.text}</div>
@@ -246,7 +218,6 @@ export default function ReportScreen({ dtSeq: initialDtSeq, onSessionOut }) {
 						group={g}
 						dtSeq={dtSeq}
 						onFieldChange={handleFieldChange}
-						onCopy={handleCopy}
 						onRemove={handleRemove}
 						onSessionOut={onSessionOut}
 					/>
